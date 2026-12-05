@@ -26,7 +26,7 @@ const SAMPLE_RECORDS: readonly RecordItem[] = [
     title: 'Encrypted SQLite3 CI/CD Artifact',
     category: 'Security',
     summary:
-      'Database files are encrypted inside isolated GitHub Actions runners using GitHub Secrets (SQLITE_ENCRYPTION_KEY) and never exposed to public client bundles.',
+      'Database files are encrypted inside isolated GitHub Actions runners using GitHub Secrets and never exposed to public client bundles.',
     status: 'encrypted',
     version: '2027',
     encryptedAtRest: true,

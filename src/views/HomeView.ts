@@ -209,7 +209,7 @@ router.get('/security', () =&gt; controller.security());</code></pre>
               <h3 class="card-title">Zero Hardcoded Secrets</h3>
               <p class="card-text">
                 SQLite3 encryption runs exclusively in GitHub Actions runners via
-                <code>\${{ secrets.SQLITE_ENCRYPTION_KEY }}</code>&mdash;never in <code>dist/</code>.
+                <code>GitHub Actions Secrets</code>&mdash;never in <code>dist/</code>.
               </p>
             </div>
           </article>
@@ -455,7 +455,7 @@ router.get('/security', () =&gt; controller.security());</code></pre>
             <h2 class="card-title">GitHub Actions Encryption</h2>
             <p class="card-text">
               During deployment, <code>.github/workflows/deploy.yml</code> encrypts any
-              <code>.sqlite</code> artifact using <code>\${{ secrets.SQLITE_ENCRYPTION_KEY }}</code>.
+              <code>.sqlite</code> artifact using a configured <code>GitHub Actions Secret</code>.
               The key never enters source files or the public <code>dist/</code> folder.
             </p>
           </div>
