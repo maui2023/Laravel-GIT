@@ -4,6 +4,8 @@
 
 **Laravel-GIT** ialah kerangka aplikasi web moden berasaskan **TypeScript** yang membawakan gaya seni bina dan *developer experience* (DX) **Laravel** (*Routes*, *Controllers*, *Services*, *Models*, *Views*) ke persekitaran pengehosan statik **GitHub Pages**, dipacu oleh **GitHub Actions**, sedia sebagai **Progressive Web App (PWA)**, dan menyokong aliran **SQLite3 terenkripsi**.
 
+🌐 **Demo Langsung:** [https://maui2023.github.io/Laravel-GIT](https://maui2023.github.io/Laravel-GIT)
+
 ---
 
 ## ✨ Ciri-Ciri Utama
@@ -95,8 +97,8 @@ VITE_MOBILE_NAV_MODE="bottom-nav"
 
 ```bash
 # 1. Klon repositori
-git clone https://github.com/username/laravel-git.git
-cd laravel-git
+git clone https://github.com/maui2023/Laravel-GIT.git
+cd Laravel-GIT
 
 # 2. (Pilihan) Cipta fail persekitaran tempatan
 cp .env.example .env
@@ -119,4 +121,4 @@ npm run preview
 
 ## 📄 Lesen
 
-Projek ini dibangunkan di bawah lesen sumber terbuka [MIT License](LICENSE).
+Projek ini dibangunkan di bawah lesen sumber terbuka [GNU General Public License v3.0 (GPL-3.0)](LICENSE) ([GitHub GPL-3.0](https://github.com/maui2023/Laravel-GIT?tab=GPL-3.0-1-ov-file)).
