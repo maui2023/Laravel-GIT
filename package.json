@@ -1,0 +1,17 @@
+{
+  "name": "laravel-git",
+  "version": "2027.0.0",
+  "private": true,
+  "description": "Laravel-inspired TypeScript web framework for static hosting on GitHub Pages with GitHub Actions & encrypted SQLite3 workflow.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "typescript": "^5.8.2",
+    "vite": "^6.2.0"
+  }
+}

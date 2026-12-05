@@ -1,34 +1,67 @@
-/vendor/
+# Dependencies
 node_modules/
-npm-debug.log
-yarn-error.log
+/vendor/
 
-# Laravel 4 specific
-bootstrap/compiled.php
-app/storage/
+# Build & Vite / TypeScript outputs
+dist/
+dist-ssr/
+.vite/
+*.tsbuildinfo
+coverage/
 
-# Laravel 5 & Lumen specific
-public/storage
-public/hot
-
-# Laravel 5 & Lumen specific with changed public path
-public_html/storage
-public_html/hot
-
-storage/*.key
+# Environment & Secrets (keep .env.example tracked)
 .env
-Homestead.yaml
-Homestead.json
-/.vagrant
-.phpunit.result.cache
-/.phpunit.cache
+.env.*
+!.env.example
+*.key
+*.pem
 
-/public/build
-/storage/pail
-.env.backup
-.env.production
-.phpactor.json
-auth.json
+# Encrypted CI artifacts & SQLite temp/lock files
+encrypted-artifacts/
+*.enc
+*.sqlite-journal
+*.sqlite-wal
+*.sqlite-shm
 
-# draf idea - Malay
+# Logs & package manager caches
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+.npm/
+.eslintcache
+.stylelintcache
+
+# Editors & IDEs
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.zed/
+.fleet/
+*.swp
+*.swo
+*~
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+
+# OS generated files
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+Thumbs.db
+desktop.ini
+
+# Local notes, AI workspace & temporary files
 draf.md
+memory-work.md
+.gemini/
+.claude/
+.cursor/
+tmp/
+temp/

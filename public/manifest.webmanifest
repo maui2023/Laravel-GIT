@@ -1,0 +1,32 @@
+{
+  "id": "./",
+  "name": "Laravel-GIT 2027",
+  "short_name": "Laravel-GIT",
+  "description": "Serverless Laravel-inspired TypeScript framework for GitHub Pages with GitHub Actions & encrypted SQLite3 workflow.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#ffffff",
+  "theme_color": "#f8f9fa",
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
