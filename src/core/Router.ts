@@ -126,8 +126,12 @@ export class Router {
     };
   }
 
+  private lastPath: string | null = null;
+
   private async dispatch(): Promise<void> {
     const { path, query } = this.getCurrentLocation();
+    const pathChanged = this.lastPath !== null && this.lastPath !== path;
+    this.lastPath = path;
 
     for (const route of this.routes) {
       const match = route.regex.exec(path);
@@ -144,11 +148,17 @@ export class Router {
       });
 
       await route.handler({ path, params, query });
+      if (pathChanged) {
+        window.scrollTo(0, 0);
+      }
       return;
     }
 
     if (this.notFoundHandler) {
       await this.notFoundHandler({ path, params: {}, query });
+      if (pathChanged) {
+        window.scrollTo(0, 0);
+      }
     }
   }
 

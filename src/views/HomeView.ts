@@ -1,6 +1,8 @@
 import laravelHeroUrl from '../assets/laravel-hero.jpg';
 import laravelLogoUrl from '../assets/laravel-logo.webp';
-import { type AppMetadata, type RecordItem } from '../models/RecordModel';
+import type { AppMetadata, RecordItem } from '../models/RecordModel';
+import type { UserProfile } from '../models/UserModel';
+import { escapeHtml } from './ViewHelpers';
 
 export interface CryptoDemoHandlers {
   onEncryptTest: (plaintext: string, passphrase: string) => Promise<string>;
@@ -22,6 +24,37 @@ const SUN_ICON_SVG = `
   </svg>
 `;
 
+const HOME_ICON_SVG = `
+  <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+    <path d="M8.707 1.5a1 1 0 0 0-1.414 0L.646 8.146a.5.5 0 0 0 .708.708L2 8.207V13.5A1.5 1.5 0 0 0 3.5 15h9a1.5 1.5 0 0 0 1.5-1.5V8.207l.646.647a.5.5 0 0 0 .708-.708L13 5.793V2.5a.5.5 0 0 0-.5-.5h-1a.5.5 0 0 0-.5.5v1.293zM13 7.207V13.5a.5.5 0 0 1-.5.5h-9a.5.5 0 0 1-.5-.5V7.207l5-5z"/>
+  </svg>
+`;
+
+const LAYERS_ICON_SVG = `
+  <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+    <path d="M8.235 1.559a.5.5 0 0 0-.47 0l-7.5 4a.5.5 0 0 0 0 .882L3.188 8 .264 9.559a.5.5 0 0 0 0 .882l7.5 4a.5.5 0 0 0 .47 0l7.5-4a.5.5 0 0 0 0-.882L12.813 8l2.922-1.559a.5.5 0 0 0 0-.882zm3.515 7.008L14.438 10 8 13.433 1.562 10 4.25 8.567l3.515 1.874a.5.5 0 0 0 .47 0zM8 9.433 1.562 6 8 2.567 14.438 6z"/>
+  </svg>
+`;
+
+const DB_ICON_SVG = `
+  <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+    <path d="M4.318 2.687C5.234 2.271 6.536 2 8 2s2.766.27 3.682.687C12.644 3.125 13 3.627 13 4c0 .374-.356.875-1.318 1.313C10.766 5.729 9.464 6 8 6s-2.766-.27-3.682-.687C3.356 4.875 3 4.373 3 4c0-.374.356-.875 1.318-1.313M13 5.698V7c0 .374-.356.875-1.318 1.313C10.766 8.729 9.464 9 8 9s-2.766-.27-3.682-.687C3.356 7.875 3 7.373 3 7V5.698c.271.202.58.378.904.525C4.978 6.711 6.427 7 8 7s3.022-.289 4.096-.777A4.9 4.9 0 0 0 13 5.698M14 4c0-1.007-.875-1.755-1.904-2.223C11.022 1.289 9.573 1 8 1s-3.022.289-4.096.777C2.875 2.245 2 2.993 2 4v9c0 1.007.875 1.755 1.904 2.223C4.978 15.71 6.427 16 8 16s3.022-.289 4.096-.777C13.125 14.755 14 14.007 14 13zm-1 4.698V10c0 .374-.356.875-1.318 1.313C10.766 11.729 9.464 12 8 12s-2.766-.27-3.682-.687C3.356 10.875 3 10.373 3 10V8.698c.271.202.58.378.904.525C4.978 9.71 6.427 10 8 10s3.022-.289 4.096-.777A4.9 4.9 0 0 0 13 8.698m0 3V13c0 .374-.356.875-1.318 1.313C10.766 14.729 9.464 15 8 15s-2.766-.27-3.682-.687C3.356 13.875 3 13.373 3 13v-1.302c.271.202.58.378.904.525C4.978 12.71 6.427 13 8 13s3.022-.289 4.096-.777c.324-.147.633-.323.904-.525"/>
+  </svg>
+`;
+
+const SHIELD_ICON_SVG = `
+  <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+    <path d="M5.338 1.59a61 61 0 0 0-2.837.856.48.48 0 0 0-.328.39c-.554 4.157.726 7.19 2.253 9.188a10.7 10.7 0 0 0 2.287 2.233c.346.244.652.42.893.533q.18.085.293.118a1 1 0 0 0 .101.025 1 1 0 0 0 .1-.025q.114-.034.294-.118c.24-.113.547-.29.893-.533a10.7 10.7 0 0 0 2.287-2.233c1.527-1.997 2.807-5.031 2.253-9.188a.48.48 0 0 0-.328-.39c-.651-.213-1.75-.56-2.837-.855C9.552 1.29 8.531 1.067 8 1.067c-.53 0-1.552.223-2.662.524zM5.072.56C6.157.265 7.31 0 8 0s1.843.265 2.928.56c1.11.3 2.229.655 2.887.87a1.54 1.54 0 0 1 1.044 1.262c.596 4.477-.787 7.795-2.465 9.99a11.8 11.8 0 0 1-2.517 2.453 7 7 0 0 1-1.048.625c-.28.132-.581.24-.829.24s-.548-.108-.829-.24a7 7 0 0 1-1.048-.625 11.8 11.8 0 0 1-2.517-2.453C1.928 10.487.545 7.169 1.141 2.692A1.54 1.54 0 0 1 2.185 1.43 63 63 0 0 1 5.072.56"/>
+    <path d="M10.854 5.146a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708 0l-1.5-1.5a.5.5 0 1 1 .708-.708L7.5 7.793l2.646-2.647a.5.5 0 0 1 .708 0"/>
+  </svg>
+`;
+
+const USER_ICON_SVG = `
+  <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+    <path d="M8 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6m2-3a2 2 0 1 1-4 0 2 2 0 0 1 4 0m4 8c0 1-1 1-1 1H3s-1 0-1-1 1-4 6-4 6 3 6 4m-1-.004c-.001-.246-.154-.986-.832-1.664C11.516 10.68 10.289 10 8 10s-3.516.68-4.168 1.332c-.678.678-.83 1.418-.832 1.664z"/>
+  </svg>
+`;
+
 interface NavItemConfig {
   path: string;
   label: string;
@@ -29,62 +62,38 @@ interface NavItemConfig {
   iconSvg: string;
 }
 
-const NAV_ITEMS: readonly NavItemConfig[] = [
-  {
-    path: '/',
-    label: 'Home',
-    shortLabel: 'Home',
-    iconSvg: `
-      <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
-        <path d="M8.707 1.5a1 1 0 0 0-1.414 0L.646 8.146a.5.5 0 0 0 .708.708L2 8.207V13.5A1.5 1.5 0 0 0 3.5 15h9a1.5 1.5 0 0 0 1.5-1.5V8.207l.646.647a.5.5 0 0 0 .708-.708L13 5.793V2.5a.5.5 0 0 0-.5-.5h-1a.5.5 0 0 0-.5.5v1.293zM13 7.207V13.5a.5.5 0 0 1-.5.5h-9a.5.5 0 0 1-.5-.5V7.207l5-5z"/>
-      </svg>
-    `,
-  },
-  {
-    path: '/features',
-    label: 'Architecture',
-    shortLabel: 'Architecture',
-    iconSvg: `
-      <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
-        <path d="M8.235 1.559a.5.5 0 0 0-.47 0l-7.5 4a.5.5 0 0 0 0 .882L3.188 8 .264 9.559a.5.5 0 0 0 0 .882l7.5 4a.5.5 0 0 0 .47 0l7.5-4a.5.5 0 0 0 0-.882L12.813 8l2.922-1.559a.5.5 0 0 0 0-.882zm3.515 7.008L14.438 10 8 13.433 1.562 10 4.25 8.567l3.515 1.874a.5.5 0 0 0 .47 0zM8 9.433 1.562 6 8 2.567 14.438 6z"/>
-      </svg>
-    `,
-  },
-  {
-    path: '/records',
-    label: 'Sample Records',
-    shortLabel: 'Records',
-    iconSvg: `
-      <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
-        <path d="M4.318 2.687C5.234 2.271 6.536 2 8 2s2.766.27 3.682.687C12.644 3.125 13 3.627 13 4c0 .374-.356.875-1.318 1.313C10.766 5.729 9.464 6 8 6s-2.766-.27-3.682-.687C3.356 4.875 3 4.373 3 4c0-.374.356-.875 1.318-1.313M13 5.698V7c0 .374-.356.875-1.318 1.313C10.766 8.729 9.464 9 8 9s-2.766-.27-3.682-.687C3.356 7.875 3 7.373 3 7V5.698c.271.202.58.378.904.525C4.978 6.711 6.427 7 8 7s3.022-.289 4.096-.777A4.9 4.9 0 0 0 13 5.698M14 4c0-1.007-.875-1.755-1.904-2.223C11.022 1.289 9.573 1 8 1s-3.022.289-4.096.777C2.875 2.245 2 2.993 2 4v9c0 1.007.875 1.755 1.904 2.223C4.978 15.71 6.427 16 8 16s3.022-.289 4.096-.777C13.125 14.755 14 14.007 14 13zm-1 4.698V10c0 .374-.356.875-1.318 1.313C10.766 11.729 9.464 12 8 12s-2.766-.27-3.682-.687C3.356 10.875 3 10.373 3 10V8.698c.271.202.58.378.904.525C4.978 9.71 6.427 10 8 10s3.022-.289 4.096-.777A4.9 4.9 0 0 0 13 8.698m0 3V13c0 .374-.356.875-1.318 1.313C10.766 14.729 9.464 15 8 15s-2.766-.27-3.682-.687C3.356 13.875 3 13.373 3 13v-1.302c.271.202.58.378.904.525C4.978 12.71 6.427 13 8 13s3.022-.289 4.096-.777c.324-.147.633-.323.904-.525"/>
-      </svg>
-    `,
-  },
-  {
-    path: '/security',
-    label: 'Security',
-    shortLabel: 'Security',
-    iconSvg: `
-      <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
-        <path d="M5.338 1.59a61 61 0 0 0-2.837.856.48.48 0 0 0-.328.39c-.554 4.157.726 7.19 2.253 9.188a10.7 10.7 0 0 0 2.287 2.233c.346.244.652.42.893.533q.18.085.293.118a1 1 0 0 0 .101.025 1 1 0 0 0 .1-.025q.114-.034.294-.118c.24-.113.547-.29.893-.533a10.7 10.7 0 0 0 2.287-2.233c1.527-1.997 2.807-5.031 2.253-9.188a.48.48 0 0 0-.328-.39c-.651-.213-1.75-.56-2.837-.855C9.552 1.29 8.531 1.067 8 1.067c-.53 0-1.552.223-2.662.524zM5.072.56C6.157.265 7.31 0 8 0s1.843.265 2.928.56c1.11.3 2.229.655 2.887.87a1.54 1.54 0 0 1 1.044 1.262c.596 4.477-.787 7.795-2.465 9.99a11.8 11.8 0 0 1-2.517 2.453 7 7 0 0 1-1.048.625c-.28.132-.581.24-.829.24s-.548-.108-.829-.24a7 7 0 0 1-1.048-.625 11.8 11.8 0 0 1-2.517-2.453C1.928 10.487.545 7.169 1.141 2.692A1.54 1.54 0 0 1 2.185 1.43 63 63 0 0 1 5.072.56"/>
-        <path d="M10.854 5.146a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708 0l-1.5-1.5a.5.5 0 1 1 .708-.708L7.5 7.793l2.646-2.647a.5.5 0 0 1 .708 0"/>
-      </svg>
-    `,
-  },
-];
-
 /**
- * View layer responsible for rendering XSS-safe HTML templates for Laravel-GIT.
+ * View layer responsible for rendering XSS-safe HTML templates and the shared app shell for Laravel-GIT.
  */
 export class HomeView {
   private readonly root: HTMLElement;
   private isMobileNavOpen = false;
   private shellMounted = false;
   private globalListenersAttached = false;
+  private currentUser: UserProfile | null = null;
+  private lastActiveRoute = '/';
 
   constructor(root: HTMLElement) {
     this.root = root;
     this.applyTheme(this.readSavedTheme(), false);
+  }
+
+  public setCurrentUser(user: UserProfile | null): void {
+    this.currentUser = user;
+    if (this.shellMounted) {
+      this.syncNavigationLinks(this.lastActiveRoute);
+    }
+  }
+
+  /**
+   * Render arbitrary page HTML inside the shared responsive Laravel-GIT shell.
+   */
+  public renderCustomPage(
+    metadata: AppMetadata,
+    activeRoute: string,
+    bodyHtml: string
+  ): void {
+    this.renderShell(metadata, activeRoute, bodyHtml);
   }
 
   /**
@@ -96,19 +105,19 @@ export class HomeView {
       <section class="hero-panel">
         <div>
           <span class="hero-kicker">
-            Serverless Static MVC &middot; Mode: ${this.escapeHtml(metadata.dataMode)}
+            Serverless MVC &middot; Cloudflare D1 (${escapeHtml(metadata.dataMode)})
           </span>
           <h1 class="hero-title">
-            ${this.escapeHtml(metadata.appName)} ${this.escapeHtml(metadata.version)}
+            ${escapeHtml(metadata.appName)} ${escapeHtml(metadata.version)}
           </h1>
           <p class="hero-lead">
-            ${this.escapeHtml(metadata.tagline)}. Built with strict TypeScript,
-            hash-based routing for GitHub Pages, and an encrypted SQLite3 CI/CD boundary.
+            ${escapeHtml(metadata.tagline)}. Clone and run with SQLite/D1 data ready out of the box,
+            including authentication, role-based dashboards, user management CRUD, and edit profile views.
           </p>
           <div class="btn-group-row">
-            <a class="btn btn-primary" href="#/records">Explore Sample Records</a>
-            <a class="btn btn-outline-secondary" href="#/features">View Architecture</a>
-            <a class="btn btn-outline-secondary" href="#/security">Security Boundary</a>
+            <a class="btn btn-primary" href="#/login">User Login</a>
+            <a class="btn btn-secondary" href="#/admin">Admin Portal</a>
+            <a class="btn btn-outline-secondary" href="#/records">Browse D1 Records</a>
           </div>
         </div>
 
@@ -126,18 +135,18 @@ export class HomeView {
       <section class="stats-grid" aria-label="Framework summary">
         <div class="stat-card">
           <div class="stat-label">Release Version</div>
-          <div class="stat-value">${this.escapeHtml(metadata.version)}</div>
+          <div class="stat-value">${escapeHtml(metadata.version)}</div>
         </div>
         <div class="stat-card">
-          <div class="stat-label">Data Mode</div>
-          <div class="stat-value">${this.escapeHtml(metadata.dataMode)}</div>
+          <div class="stat-label">Database</div>
+          <div class="stat-value">D1 SQLite</div>
         </div>
         <div class="stat-card">
-          <div class="stat-label">Sample Records</div>
+          <div class="stat-label">D1 Records</div>
           <div class="stat-value">${metadata.totalRecords}</div>
         </div>
         <div class="stat-card">
-          <div class="stat-label">Encrypted at Rest</div>
+          <div class="stat-label">Encrypted Entries</div>
           <div class="stat-value">${metadata.encryptedRecords}</div>
         </div>
       </section>
@@ -145,8 +154,53 @@ export class HomeView {
       <section class="section-block">
         <div class="section-heading-row">
           <div>
+            <h2>Ready-to-Use Portals</h2>
+            <p class="page-subtitle">Pre-seeded starter accounts stored with salted PBKDF2-SHA256 hashes in Cloudflare D1.</p>
+          </div>
+        </div>
+        <div class="grid-2">
+          <article class="card">
+            <div class="card-header">
+              <span>Administrator Portal</span>
+              <span class="badge badge-warning">/#/admin</span>
+            </div>
+            <div class="card-body">
+              <h3 class="card-title">Admin Dashboard &amp; User CRUD</h3>
+              <p class="card-text">
+                Sign in with default credentials <code>admin</code> / <code>admin</code> to access the
+                admin dashboard, manage all user accounts (create, edit, disable, delete), and update your profile.
+              </p>
+            </div>
+            <div class="card-footer">
+              <span class="text-muted">Full RBAC Protection</span>
+              <a class="btn btn-primary btn-sm" href="#/admin">Open Admin Login</a>
+            </div>
+          </article>
+          <article class="card">
+            <div class="card-header">
+              <span>Member Portal</span>
+              <span class="badge badge-primary">/#/login</span>
+            </div>
+            <div class="card-body">
+              <h3 class="card-title">User Dashboard &amp; Edit Profile</h3>
+              <p class="card-text">
+                Sign in with demo credentials <code>demo</code> / <code>demo</code> or register a new
+                account to view your dashboard, edit profile details, and change your password.
+              </p>
+            </div>
+            <div class="card-footer">
+              <span class="text-muted">HttpOnly Sessions</span>
+              <a class="btn btn-outline-secondary btn-sm" href="#/login">Open User Login</a>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="section-block">
+        <div class="section-heading-row">
+          <div>
             <h2>Declarative Laravel-Style Routing</h2>
-            <p class="page-subtitle">Define hash routes cleanly in TypeScript with zero server configuration.</p>
+            <p class="page-subtitle">Hash-based SPA routes paired with Cloudflare Worker D1 endpoints.</p>
           </div>
         </div>
         <div class="code-panel">
@@ -154,15 +208,15 @@ export class HomeView {
             <span>src/routes/web.ts</span>
             <span>TypeScript</span>
           </div>
-          <pre><code>router.get('/', () =&gt; controller.index());
-router.get('/features', () =&gt; controller.features());
-router.get('/records', ({ query }) =&gt;
-  controller.records(query.get('q') ?? '')
-);
-router.get('/records/:id', ({ params }) =&gt;
-  controller.showRecord(params.id ?? '')
-);
-router.get('/security', () =&gt; controller.security());</code></pre>
+          <pre><code>router.get('/', () =&gt; homeController.index());
+router.get('/records', ({ query }) =&gt; homeController.records(query.get('q') ?? ''));
+router.get('/admin', () =&gt; authController.adminLogin());
+router.get('/admin/dashboard', () =&gt; dashboardController.admin('overview'));
+router.get('/admin/users', () =&gt; dashboardController.admin('users'));
+router.get('/admin/profile', () =&gt; dashboardController.admin('profile'));
+router.get('/login', () =&gt; authController.userLogin());
+router.get('/dashboard', () =&gt; dashboardController.user('overview'));
+router.get('/profile', () =&gt; dashboardController.profile());</code></pre>
         </div>
       </section>
 
@@ -170,46 +224,46 @@ router.get('/security', () =&gt; controller.security());</code></pre>
         <div class="section-heading-row">
           <div>
             <h2>Core Architecture Highlights</h2>
-            <p class="page-subtitle">Familiar Laravel patterns compiled into a zero-server Vite bundle.</p>
+            <p class="page-subtitle">Clean Laravel-inspired MVC running seamlessly on Cloudflare Workers + D1.</p>
           </div>
         </div>
         <div class="grid-3">
           <article class="card">
             <div class="card-header">
-              <span>Routing</span>
-              <span class="badge badge-primary">Router.ts</span>
+              <span>Database</span>
+              <span class="badge badge-primary">Cloudflare D1</span>
             </div>
             <div class="card-body">
-              <h3 class="card-title">Hash-Based Routing</h3>
+              <h3 class="card-title">Zero-Config SQLite Data</h3>
               <p class="card-text">
-                Uses <code>window.location.hash</code> (<code>#/</code>) so every route and deep link
-                works natively on GitHub Pages without server-side rewrites.
-              </p>
-            </div>
-          </article>
-          <article class="card">
-            <div class="card-header">
-              <span>Data Layer</span>
-              <span class="badge badge-primary">SqliteService.ts</span>
-            </div>
-            <div class="card-body">
-              <h3 class="card-title">Example Environment Ready</h3>
-              <p class="card-text">
-                Preloaded with validated sample records out-of-the-box via async Promises, ready to
-                upgrade to build-time JSON or WebAssembly SQLite.
+                Auto-initializes schema and starter records on first request in D1, plus includes
+                <code>migrations/0001_initial.sql</code> and a ready <code>database/laravel-git.sqlite</code> file.
               </p>
             </div>
           </article>
           <article class="card">
             <div class="card-header">
               <span>Security</span>
-              <span class="badge badge-warning">GitHub Secrets</span>
+              <span class="badge badge-warning">PBKDF2-SHA256</span>
             </div>
             <div class="card-body">
-              <h3 class="card-title">Zero Hardcoded Secrets</h3>
+              <h3 class="card-title">Safe Auth &amp; Sessions</h3>
               <p class="card-text">
-                SQLite3 encryption runs exclusively in GitHub Actions runners via
-                <code>GitHub Actions Secrets</code>&mdash;never in <code>dist/</code>.
+                Uses Web Crypto salted PBKDF2 password hashing, timing-safe verification,
+                SHA-256 session tokens stored in D1, and <code>HttpOnly</code> cookies.
+              </p>
+            </div>
+          </article>
+          <article class="card">
+            <div class="card-header">
+              <span>Starter Kit</span>
+              <span class="badge badge-success">Clone &amp; Run</span>
+            </div>
+            <div class="card-body">
+              <h3 class="card-title">Full CRUD &amp; Profiles</h3>
+              <p class="card-text">
+                Built-in user management CRUD for administrators plus dedicated profile editing
+                and password update dashboards for both admins and members.
               </p>
             </div>
           </article>
@@ -219,8 +273,8 @@ router.get('/security', () =&gt; controller.security());</code></pre>
       <section class="section-block">
         <div class="section-heading-row">
           <div>
-            <h2>Sample Records Preview</h2>
-            <p class="page-subtitle">Served asynchronously by <code>SqliteService</code> using <code>RecordModel</code> validation.</p>
+            <h2>Live Records from Cloudflare D1</h2>
+            <p class="page-subtitle">Fetched asynchronously from <code>/api/records</code> via <code>SqliteService</code>.</p>
           </div>
           <a class="btn btn-outline-secondary btn-sm" href="#/records">View All (${metadata.totalRecords})</a>
         </div>
@@ -239,42 +293,42 @@ router.get('/security', () =&gt; controller.security());</code></pre>
   public renderFeatures(metadata: AppMetadata): void {
     const modules = [
       {
+        layer: 'Worker API',
+        file: 'worker/index.ts + worker/db.ts',
+        desc: 'Cloudflare Worker REST API backed by env.DB (D1 SQLite) with automatic idempotent schema creation and seed data.',
+      },
+      {
+        layer: 'Worker Auth',
+        file: 'worker/auth.ts + worker/validation.ts',
+        desc: 'Salted PBKDF2-SHA256 password hashing, timing-safe comparison, SHA-256 session tokens, and HttpOnly cookie auth.',
+      },
+      {
         layer: 'Routing',
         file: 'src/core/Router.ts + src/routes/web.ts',
-        desc: 'Maps hash URLs and dynamic parameters (:id) to controller actions with 404 fallback.',
+        desc: 'Maps hash URLs (including /#/admin, /#/login, /#/dashboard, /#/profile) to modular controller actions.',
       },
       {
-        layer: 'Controller',
-        file: 'src/controllers/HomeController.ts',
-        desc: 'Orchestrates async data fetching from SqliteService and delegates rendering to HomeView.',
+        layer: 'Controllers',
+        file: 'src/controllers/*.ts',
+        desc: 'HomeController, AuthController, and DashboardController coordinate services, auth guards, and views.',
       },
       {
-        layer: 'Model',
-        file: 'src/models/RecordModel.ts',
-        desc: 'Defines strict TypeScript interfaces (RecordItem, AppMetadata) and runtime schema validators.',
+        layer: 'Services',
+        file: 'src/services/*.ts',
+        desc: 'SqliteService, AuthService, and UserService communicate with Worker D1 API endpoints using typed Promises.',
       },
       {
-        layer: 'Service',
-        file: 'src/services/SqliteService.ts',
-        desc: 'Abstracts data access in sample/json/sqlite modes using Promise-based APIs.',
-      },
-      {
-        layer: 'Cryptography',
-        file: 'src/core/EncryptionService.ts',
-        desc: 'Provides browser Web Crypto API (AES-GCM + PBKDF2) utilities with zero embedded keys.',
-      },
-      {
-        layer: 'View',
-        file: 'src/views/HomeView.ts',
-        desc: 'Renders responsive HTML templates with strict HTML escaping on all dynamic values.',
+        layer: 'Views',
+        file: 'src/views/*.ts',
+        desc: 'HomeView, AuthView, and DashboardView render light/dark responsive interfaces with strict HTML escaping.',
       },
     ];
 
     const content = `
       <div class="page-header">
         <div>
-          <h1>Laravel-GIT ${this.escapeHtml(metadata.version)} Architecture</h1>
-          <p class="page-subtitle">Modular TypeScript layers modeled after Laravel's MVC workflow.</p>
+          <h1>Laravel-GIT ${escapeHtml(metadata.version)} Architecture</h1>
+          <p class="page-subtitle">Modular TypeScript MVC paired with Cloudflare Workers &amp; D1 SQLite.</p>
         </div>
         <a class="btn btn-outline-secondary btn-sm" href="#/">Back to Home</a>
       </div>
@@ -285,12 +339,12 @@ router.get('/security', () =&gt; controller.security());</code></pre>
             (mod) => `
           <article class="card">
             <div class="card-header">
-              <span class="badge badge-primary">${this.escapeHtml(mod.layer)}</span>
-              <code>${this.escapeHtml(mod.file)}</code>
+              <span class="badge badge-primary">${escapeHtml(mod.layer)}</span>
+              <code>${escapeHtml(mod.file)}</code>
             </div>
             <div class="card-body">
-              <h2 class="card-title">${this.escapeHtml(mod.layer)} Layer</h2>
-              <p class="card-text">${this.escapeHtml(mod.desc)}</p>
+              <h2 class="card-title">${escapeHtml(mod.layer)} Layer</h2>
+              <p class="card-text">${escapeHtml(mod.desc)}</p>
             </div>
           </article>
         `
@@ -303,7 +357,7 @@ router.get('/security', () =&gt; controller.security());</code></pre>
   }
 
   /**
-   * Render the searchable Sample Records Explorer page.
+   * Render the searchable D1 Records Explorer page.
    */
   public renderRecords(
     metadata: AppMetadata,
@@ -314,10 +368,10 @@ router.get('/security', () =&gt; controller.security());</code></pre>
     const content = `
       <div class="page-header">
         <div>
-          <h1>Sample Records Explorer</h1>
+          <h1>D1 Records Explorer</h1>
           <p class="page-subtitle">
-            Showing ${records.length} of ${metadata.totalRecords} validated records in
-            <code>${this.escapeHtml(metadata.dataMode)}</code> mode.
+            Showing ${records.length} of ${metadata.totalRecords} records stored in
+            Cloudflare D1 (<code>${escapeHtml(metadata.dataMode)}</code> mode).
           </p>
         </div>
         <a class="btn btn-outline-secondary btn-sm" href="#/">Back to Home</a>
@@ -329,14 +383,14 @@ router.get('/security', () =&gt; controller.security());</code></pre>
           class="form-control"
           type="search"
           placeholder="Filter by title, category, or tag..."
-          value="${this.escapeHtml(searchQuery)}"
-          aria-label="Filter sample records"
+          value="${escapeHtml(searchQuery)}"
+          aria-label="Filter D1 records"
         />
       </div>
 
       ${
         records.length === 0
-          ? `<div class="alert alert-warning">No sample records matched "<strong>${this.escapeHtml(searchQuery)}</strong>".</div>`
+          ? `<div class="alert alert-warning">No records matched "<strong>${escapeHtml(searchQuery)}</strong>".</div>`
           : `<div class="grid-3">${records.map((r) => this.renderRecordCard(r)).join('')}</div>`
       }
     `;
@@ -367,7 +421,7 @@ router.get('/security', () =&gt; controller.security());</code></pre>
         <ol class="breadcrumb">
           <li><a href="#/">Home</a></li>
           <li aria-hidden="true">/</li>
-          <li><a href="#/records">Sample Records</a></li>
+          <li><a href="#/records">Records</a></li>
           <li aria-hidden="true">/</li>
           <li aria-current="page">Record #${record.id}</li>
         </ol>
@@ -375,8 +429,8 @@ router.get('/security', () =&gt; controller.security());</code></pre>
 
       <div class="page-header">
         <div>
-          <h1>${this.escapeHtml(record.title)}</h1>
-          <p class="page-subtitle">Record #${record.id} &middot; Slug: <code>${this.escapeHtml(record.slug)}</code></p>
+          <h1>${escapeHtml(record.title)}</h1>
+          <p class="page-subtitle">Record #${record.id} &middot; Slug: <code>${escapeHtml(record.slug)}</code></p>
         </div>
         <a class="btn btn-outline-secondary btn-sm" href="#/records">Back to Records</a>
       </div>
@@ -384,41 +438,41 @@ router.get('/security', () =&gt; controller.security());</code></pre>
       <article class="card">
         <div class="card-header">
           <span class="badge ${record.status === 'encrypted' ? 'badge-warning' : 'badge-success'}">
-            ${this.escapeHtml(record.status)}
+            ${escapeHtml(record.status)}
           </span>
-          <span>${this.escapeHtml(record.category)}</span>
+          <span>${escapeHtml(record.category)}</span>
         </div>
         <div class="card-body">
-          <p>${this.escapeHtml(record.summary)}</p>
+          <p>${escapeHtml(record.summary)}</p>
           <dl class="meta-grid">
             <div class="meta-item">
               <dt>Version</dt>
-              <dd>${this.escapeHtml(record.version)}</dd>
+              <dd>${escapeHtml(record.version)}</dd>
             </div>
             <div class="meta-item">
               <dt>Updated</dt>
-              <dd>${this.escapeHtml(record.updatedAt)}</dd>
+              <dd>${escapeHtml(record.updatedAt)}</dd>
             </div>
             <div class="meta-item">
               <dt>Encrypted at Rest</dt>
-              <dd>${record.encryptedAtRest ? 'Yes (CI Runner)' : 'No'}</dd>
+              <dd>${record.encryptedAtRest ? 'Yes' : 'No'}</dd>
             </div>
             <div class="meta-item">
               <dt>Slug</dt>
-              <dd><code>${this.escapeHtml(record.slug)}</code></dd>
+              <dd><code>${escapeHtml(record.slug)}</code></dd>
             </div>
           </dl>
         </div>
         <div class="card-footer">
           <div class="tag-list">
-            ${record.tags.map((tag) => `<span class="tag">#${this.escapeHtml(tag)}</span>`).join('')}
+            ${record.tags.map((tag) => `<span class="tag">#${escapeHtml(tag)}</span>`).join('')}
           </div>
         </div>
       </article>
     `
       : `
       <div class="alert alert-warning">
-        Record <strong>#${this.escapeHtml(requestedId)}</strong> was not found.
+        Record <strong>#${escapeHtml(requestedId)}</strong> was not found.
         <div style="margin-top: 0.75rem;">
           <a class="btn btn-outline-secondary btn-sm" href="#/records">Return to Records</a>
         </div>
@@ -429,7 +483,7 @@ router.get('/security', () =&gt; controller.security());</code></pre>
   }
 
   /**
-   * Render the Security & Encrypted SQLite3 Workflow page.
+   * Render the Security & Web Crypto Sandbox page.
    */
   public renderSecurity(
     metadata: AppMetadata,
@@ -439,8 +493,8 @@ router.get('/security', () =&gt; controller.security());</code></pre>
     const content = `
       <div class="page-header">
         <div>
-          <h1>Security &amp; Encrypted SQLite3 Boundary</h1>
-          <p class="page-subtitle">Strict separation between GitHub Actions Secrets and public GitHub Pages assets.</p>
+          <h1>Security &amp; D1 Boundary</h1>
+          <p class="page-subtitle">PBKDF2-SHA256 authentication, HttpOnly sessions, and Web Crypto AES-GCM sandbox.</p>
         </div>
         <a class="btn btn-outline-secondary btn-sm" href="#/">Back to Home</a>
       </div>
@@ -448,15 +502,14 @@ router.get('/security', () =&gt; controller.security());</code></pre>
       <div class="grid-2 section-block">
         <article class="card">
           <div class="card-header">
-            <span class="badge badge-warning">CI/CD Runner Only</span>
-            <span>.github/workflows/deploy.yml</span>
+            <span class="badge badge-warning">Cloudflare Worker</span>
+            <span>worker/auth.ts</span>
           </div>
           <div class="card-body">
-            <h2 class="card-title">GitHub Actions Encryption</h2>
+            <h2 class="card-title">Server-Side Auth &amp; RBAC</h2>
             <p class="card-text">
-              During deployment, <code>.github/workflows/deploy.yml</code> encrypts any
-              <code>.sqlite</code> artifact using a configured <code>GitHub Actions Secret</code>.
-              The key never enters source files or the public <code>dist/</code> folder.
+              Passwords are salted and hashed with PBKDF2-SHA256 (100,000 iterations) and compared in constant time.
+              Session tokens are SHA-256 hashed in D1 and transmitted via <code>HttpOnly; SameSite=Lax</code> cookies.
             </p>
           </div>
         </article>
@@ -557,8 +610,23 @@ router.get('/security', () =&gt; controller.security());</code></pre>
     const content = `
       <div class="alert alert-danger">
         <h1 style="font-size: 1.5rem; margin-bottom: 0.5rem;">404 &mdash; Route Not Found</h1>
-        <p>No route registered for <code>#${this.escapeHtml(path)}</code>.</p>
-        <a class="btn btn-primary btn-sm" href="#/">Back to Laravel-GIT ${this.escapeHtml(metadata.version)}</a>
+        <p>No route registered for <code>#${escapeHtml(path)}</code>.</p>
+        <a class="btn btn-primary btn-sm" href="#/">Back to Laravel-GIT ${escapeHtml(metadata.version)}</a>
+      </div>
+    `;
+
+    this.renderShell(metadata, '', content);
+  }
+
+  /**
+   * Render a clean error state when the Worker D1 API cannot be reached.
+   */
+  public renderError(metadata: AppMetadata, message: string): void {
+    const content = `
+      <div class="alert alert-danger">
+        <h1 style="font-size: 1.35rem; margin-bottom: 0.5rem;">Unable to Connect to D1 API</h1>
+        <p>${escapeHtml(message)}</p>
+        <a class="btn btn-primary btn-sm" href="#/">Retry</a>
       </div>
     `;
 
@@ -572,18 +640,18 @@ router.get('/security', () =&gt; controller.security());</code></pre>
     return `
       <article class="card">
         <div class="card-header">
-          <span class="badge ${statusClass}">${this.escapeHtml(record.status)}</span>
-          <span>${this.escapeHtml(record.category)}</span>
+          <span class="badge ${statusClass}">${escapeHtml(record.status)}</span>
+          <span>${escapeHtml(record.category)}</span>
         </div>
         <div class="card-body">
           <h3 class="card-title">
-            <a href="#/records/${record.id}">${this.escapeHtml(record.title)}</a>
+            <a href="#/records/${record.id}">${escapeHtml(record.title)}</a>
           </h3>
-          <p class="card-text">${this.escapeHtml(record.summary)}</p>
+          <p class="card-text">${escapeHtml(record.summary)}</p>
         </div>
         <div class="card-footer">
           <div class="tag-list">
-            ${record.tags.map((tag) => `<span class="tag">#${this.escapeHtml(tag)}</span>`).join('')}
+            ${record.tags.map((tag) => `<span class="tag">#${escapeHtml(tag)}</span>`).join('')}
           </div>
           <a class="btn btn-outline-secondary btn-sm" href="#/records/${record.id}">Details</a>
         </div>
@@ -591,11 +659,118 @@ router.get('/security', () =&gt; controller.security());</code></pre>
     `;
   }
 
+  private getDesktopNavItems(): NavItemConfig[] {
+    const items: NavItemConfig[] = [
+      { path: '/', label: 'Home', shortLabel: 'Home', iconSvg: HOME_ICON_SVG },
+      {
+        path: '/features',
+        label: 'Architecture',
+        shortLabel: 'Arch',
+        iconSvg: LAYERS_ICON_SVG,
+      },
+      {
+        path: '/records',
+        label: 'Records',
+        shortLabel: 'Records',
+        iconSvg: DB_ICON_SVG,
+      },
+      {
+        path: '/security',
+        label: 'Security',
+        shortLabel: 'Security',
+        iconSvg: SHIELD_ICON_SVG,
+      },
+    ];
+
+    if (this.currentUser) {
+      if (this.currentUser.role === 'admin') {
+        items.push({
+          path: '/admin/dashboard',
+          label: 'Admin',
+          shortLabel: 'Admin',
+          iconSvg: SHIELD_ICON_SVG,
+        });
+        items.push({
+          path: '/admin/profile',
+          label: 'Profile',
+          shortLabel: 'Profile',
+          iconSvg: USER_ICON_SVG,
+        });
+      } else {
+        items.push({
+          path: '/dashboard',
+          label: 'Dashboard',
+          shortLabel: 'Dash',
+          iconSvg: USER_ICON_SVG,
+        });
+        items.push({
+          path: '/profile',
+          label: 'Profile',
+          shortLabel: 'Profile',
+          iconSvg: USER_ICON_SVG,
+        });
+      }
+    } else {
+      items.push({
+        path: '/login',
+        label: 'Login',
+        shortLabel: 'Login',
+        iconSvg: USER_ICON_SVG,
+      });
+      items.push({
+        path: '/admin',
+        label: 'Admin',
+        shortLabel: 'Admin',
+        iconSvg: SHIELD_ICON_SVG,
+      });
+    }
+
+    return items;
+  }
+
+  private getBottomNavItems(): NavItemConfig[] {
+    const items: NavItemConfig[] = [
+      { path: '/', label: 'Home', shortLabel: 'Home', iconSvg: HOME_ICON_SVG },
+      {
+        path: '/records',
+        label: 'Records',
+        shortLabel: 'Records',
+        iconSvg: DB_ICON_SVG,
+      },
+      {
+        path: '/security',
+        label: 'Security',
+        shortLabel: 'Security',
+        iconSvg: SHIELD_ICON_SVG,
+      },
+    ];
+
+    if (this.currentUser) {
+      items.push({
+        path:
+          this.currentUser.role === 'admin' ? '/admin/dashboard' : '/dashboard',
+        label: this.currentUser.role === 'admin' ? 'Admin' : 'Dashboard',
+        shortLabel: this.currentUser.role === 'admin' ? 'Admin' : 'Dash',
+        iconSvg: USER_ICON_SVG,
+      });
+    } else {
+      items.push({
+        path: '/login',
+        label: 'Login',
+        shortLabel: 'Login',
+        iconSvg: USER_ICON_SVG,
+      });
+    }
+
+    return items;
+  }
+
   private renderShell(
     metadata: AppMetadata,
     activeRoute: string,
     bodyHtml: string
   ): void {
+    this.lastActiveRoute = activeRoute;
     document.documentElement.setAttribute(
       'data-mobile-nav',
       metadata.mobileNavMode
@@ -615,8 +790,8 @@ router.get('/security', () =&gt; controller.security());</code></pre>
                   height="790"
                 />
               </span>
-              <span id="brand-name">${this.escapeHtml(metadata.appName)}</span>
-              <span class="brand-version" id="brand-version">${this.escapeHtml(metadata.version)}</span>
+              <span id="brand-name">${escapeHtml(metadata.appName)}</span>
+              <span class="brand-version" id="brand-version">${escapeHtml(metadata.version)}</span>
             </a>
 
             <div class="navbar-controls">
@@ -646,19 +821,7 @@ router.get('/security', () =&gt; controller.security());</code></pre>
 
             <div id="primary-nav-collapse" class="navbar-collapse">
               <div class="navbar-collapse-inner">
-                <ul class="navbar-nav">
-                  ${NAV_ITEMS.map(
-                    (item) => `
-                    <li class="nav-item">
-                      <a
-                        class="nav-link"
-                        data-route="${this.escapeHtml(item.path)}"
-                        href="#${item.path}"
-                      >${this.escapeHtml(item.label)}</a>
-                    </li>
-                  `
-                  ).join('')}
-                </ul>
+                <ul class="navbar-nav" id="desktop-nav-list"></ul>
               </div>
             </div>
           </nav>
@@ -670,28 +833,13 @@ router.get('/security', () =&gt; controller.security());</code></pre>
 
         <footer class="site-footer">
           <div class="container footer-inner">
-            <span id="footer-brand">${this.escapeHtml(metadata.appName)} ${this.escapeHtml(metadata.version)} &middot; Static Serverless MVC</span>
-            <span id="footer-meta">Data Mode: ${this.escapeHtml(metadata.dataMode)} &middot; Zero Hardcoded Secrets</span>
+            <span id="footer-brand">${escapeHtml(metadata.appName)} ${escapeHtml(metadata.version)} &middot; Cloudflare D1 MVC</span>
+            <span id="footer-meta">Database: Cloudflare D1 (${escapeHtml(metadata.dataMode)})</span>
           </div>
         </footer>
 
         <nav class="bottom-nav-bar" aria-label="Bottom navigation">
-          <ul class="bottom-nav-list">
-            ${NAV_ITEMS.map(
-              (item) => `
-              <li>
-                <a
-                  class="bottom-nav-link"
-                  data-route="${this.escapeHtml(item.path)}"
-                  href="#${item.path}"
-                >
-                  ${item.iconSvg}
-                  <span class="bottom-nav-label">${this.escapeHtml(item.shortLabel)}</span>
-                </a>
-              </li>
-            `
-            ).join('')}
-          </ul>
+          <ul class="bottom-nav-list" id="bottom-nav-list"></ul>
         </nav>
       `;
 
@@ -712,10 +860,63 @@ router.get('/security', () =&gt; controller.security());</code></pre>
     if (brandName) brandName.textContent = metadata.appName;
     if (brandVersion) brandVersion.textContent = metadata.version;
     if (footerBrand) {
-      footerBrand.textContent = `${metadata.appName} ${metadata.version} · Static Serverless MVC`;
+      footerBrand.textContent = `${metadata.appName} ${metadata.version} · Cloudflare D1 MVC`;
     }
     if (footerMeta) {
-      footerMeta.textContent = `Data Mode: ${metadata.dataMode} · Zero Hardcoded Secrets`;
+      footerMeta.textContent = `Database: Cloudflare D1 (${metadata.dataMode})`;
+    }
+
+    this.syncNavigationLinks(activeRoute);
+    this.setMobileNavOpen(false);
+  }
+
+  private syncNavigationLinks(activeRoute: string): void {
+    const desktopList =
+      this.root.querySelector<HTMLElement>('#desktop-nav-list');
+    if (desktopList) {
+      const items = this.getDesktopNavItems();
+      desktopList.innerHTML = items
+        .map(
+          (item) => `
+          <li class="nav-item">
+            <a
+              class="nav-link"
+              data-route="${escapeHtml(item.path)}"
+              href="#${item.path}"
+            >${escapeHtml(item.label)}</a>
+          </li>
+        `
+        )
+        .join('');
+
+      desktopList
+        .querySelectorAll<HTMLAnchorElement>('.nav-link')
+        .forEach((link) => {
+          link.addEventListener('click', () => {
+            this.setMobileNavOpen(false);
+          });
+        });
+    }
+
+    const bottomList = this.root.querySelector<HTMLElement>('#bottom-nav-list');
+    if (bottomList) {
+      const items = this.getBottomNavItems();
+      bottomList.innerHTML = items
+        .map(
+          (item) => `
+          <li>
+            <a
+              class="bottom-nav-link"
+              data-route="${escapeHtml(item.path)}"
+              href="#${item.path}"
+            >
+              ${item.iconSvg}
+              <span class="bottom-nav-label">${escapeHtml(item.shortLabel)}</span>
+            </a>
+          </li>
+        `
+        )
+        .join('');
     }
 
     const links = this.root.querySelectorAll<HTMLAnchorElement>(
@@ -723,7 +924,11 @@ router.get('/security', () =&gt; controller.security());</code></pre>
     );
     links.forEach((link) => {
       const route = link.dataset.route ?? '';
-      if (route === activeRoute) {
+      const isActive =
+        route === activeRoute ||
+        (route === '/admin/dashboard' &&
+          (activeRoute === '/admin/users' || activeRoute === '/admin/dashboard'));
+      if (isActive) {
         link.classList.add('active');
         link.setAttribute('aria-current', 'page');
       } else {
@@ -731,12 +936,11 @@ router.get('/security', () =&gt; controller.security());</code></pre>
         link.removeAttribute('aria-current');
       }
     });
-
-    this.setMobileNavOpen(false);
   }
 
   private bindShellEvents(): void {
-    const themeButton = this.root.querySelector<HTMLButtonElement>('#theme-toggle');
+    const themeButton =
+      this.root.querySelector<HTMLButtonElement>('#theme-toggle');
     if (themeButton) {
       themeButton.addEventListener('click', () => {
         const nextTheme: ThemeMode =
@@ -751,13 +955,6 @@ router.get('/security', () =&gt; controller.security());</code></pre>
         this.setMobileNavOpen(!this.isMobileNavOpen);
       });
     }
-
-    const navLinks = this.root.querySelectorAll<HTMLAnchorElement>('.nav-link');
-    navLinks.forEach((link) => {
-      link.addEventListener('click', () => {
-        this.setMobileNavOpen(false);
-      });
-    });
 
     if (!this.globalListenersAttached) {
       this.globalListenersAttached = true;
@@ -774,7 +971,11 @@ router.get('/security', () =&gt; controller.security());</code></pre>
           return;
         }
         const navbar = this.root.querySelector('.site-navbar');
-        if (navbar && event.target instanceof Node && !navbar.contains(event.target)) {
+        if (
+          navbar &&
+          event.target instanceof Node &&
+          !navbar.contains(event.target)
+        ) {
           this.setMobileNavOpen(false);
         }
       });
@@ -789,7 +990,9 @@ router.get('/security', () =&gt; controller.security());</code></pre>
 
   private setMobileNavOpen(open: boolean): void {
     this.isMobileNavOpen = open;
-    const collapse = this.root.querySelector<HTMLElement>('#primary-nav-collapse');
+    const collapse = this.root.querySelector<HTMLElement>(
+      '#primary-nav-collapse'
+    );
     const toggler = this.root.querySelector<HTMLButtonElement>('#nav-toggler');
     if (collapse) {
       collapse.classList.toggle('is-open', open);
@@ -821,7 +1024,10 @@ router.get('/security', () =&gt; controller.security());</code></pre>
       'meta[name="theme-color"]'
     );
     if (themeMeta) {
-      themeMeta.setAttribute('content', theme === 'dark' ? '#212529' : '#f8f9fa');
+      themeMeta.setAttribute(
+        'content',
+        theme === 'dark' ? '#212529' : '#f8f9fa'
+      );
     }
     if (persist) {
       try {
@@ -834,7 +1040,8 @@ router.get('/security', () =&gt; controller.security());</code></pre>
   }
 
   private syncThemeToggleButton(): void {
-    const themeButton = this.root.querySelector<HTMLButtonElement>('#theme-toggle');
+    const themeButton =
+      this.root.querySelector<HTMLButtonElement>('#theme-toggle');
     if (!themeButton) {
       return;
     }
@@ -845,17 +1052,5 @@ router.get('/security', () =&gt; controller.security());</code></pre>
     themeButton.setAttribute('aria-label', label);
     themeButton.setAttribute('title', label);
     themeButton.setAttribute('aria-pressed', isDark ? 'true' : 'false');
-  }
-
-  /**
-   * Escape HTML special characters to prevent XSS injection.
-   */
-  private escapeHtml(value: string): string {
-    return value
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;')
-      .replace(/'/g, '&#39;');
   }
 }

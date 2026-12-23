@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { cloudflare } from '@cloudflare/vite-plugin';
 import { defineConfig, loadEnv } from 'vite';
 
 function readEnvExampleValue(key: string): string | undefined {
@@ -27,8 +28,7 @@ function readEnvExampleValue(key: string): string | undefined {
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), 'VITE_');
-  const repoName = process.env.GITHUB_REPOSITORY?.split('/')[1];
-  const base = process.env.VITE_BASE_PATH ?? (repoName ? `/${repoName}/` : './');
+  const base = process.env.VITE_BASE_PATH ?? '/';
 
   const mobileNavMode =
     process.env.VITE_MOBILE_NAV_MODE ??
@@ -36,10 +36,18 @@ export default defineConfig(({ mode }) => {
     readEnvExampleValue('VITE_MOBILE_NAV_MODE') ??
     'bottom-nav';
 
+  const dataMode =
+    process.env.VITE_DATA_MODE ??
+    env.VITE_DATA_MODE ??
+    readEnvExampleValue('VITE_DATA_MODE') ??
+    'd1';
+
   return {
     base,
+    plugins: [cloudflare()],
     define: {
       'import.meta.env.VITE_MOBILE_NAV_MODE': JSON.stringify(mobileNavMode),
+      'import.meta.env.VITE_DATA_MODE': JSON.stringify(dataMode),
     },
     build: {
       outDir: 'dist',

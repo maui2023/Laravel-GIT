@@ -16,6 +16,10 @@ coverage/
 *.key
 *.pem
 
+# Cloudflare local state & generated types
+.cloudflare/
+.wrangler/
+
 # Encrypted CI artifacts & SQLite temp/lock files
 encrypted-artifacts/
 *.enc

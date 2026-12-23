@@ -34,11 +34,11 @@ jobs:
       - name: Typecheck TypeScript
         run: npm run typecheck
 
-      - name: Build static assets
+      - name: Build assets (Worker + client SPA)
         env:
           VITE_APP_NAME: Laravel-GIT
           VITE_APP_VERSION: '2027'
-          VITE_DATA_MODE: sample
+          VITE_DATA_MODE: d1
         run: npm run build
 
       - name: Encrypt SQLite3 database artifacts (Runner-only)
@@ -59,7 +59,7 @@ jobs:
                 -pass env:SQLITE_ENCRYPTION_KEY
             done
           else
-            echo "No database/*.sqlite files present; running in sample/static mode."
+            echo "No database/*.sqlite files present."
           fi
 
       - name: Upload encrypted SQLite3 artifacts
@@ -70,10 +70,10 @@ jobs:
           path: encrypted-artifacts/*.enc
           retention-days: 30
 
-      - name: Audit dist/ for leaked secret references
+      - name: Audit built assets for leaked secret references
         run: |
-          if grep -rn "SQLITE_ENCRYPTION_KEY" dist/; then
-            echo "ERROR: Secret key identifier leaked into dist/!"
+          if grep -rn "SQLITE_ENCRYPTION_KEY" .cloudflare/output/v1/workers/default/assets/; then
+            echo "ERROR: Secret key identifier leaked into built assets!"
             exit 1
           fi
 
@@ -83,7 +83,7 @@ jobs:
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: ./dist
+          path: ./.cloudflare/output/v1/workers/default/assets
 
   deploy:
     environment:

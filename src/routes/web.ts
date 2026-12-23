@@ -1,4 +1,6 @@
 import { Router } from '../core/Router';
+import { AuthController } from '../controllers/AuthController';
+import { DashboardController } from '../controllers/DashboardController';
 import { HomeController } from '../controllers/HomeController';
 
 /**
@@ -6,17 +8,33 @@ import { HomeController } from '../controllers/HomeController';
  */
 export function registerWebRoutes(
   router: Router,
-  controller: HomeController
+  homeController: HomeController,
+  authController: AuthController,
+  dashboardController: DashboardController
 ): void {
-  router.get('/', () => controller.index());
-  router.get('/features', () => controller.features());
+  // Public pages
+  router.get('/', () => homeController.index());
+  router.get('/features', () => homeController.features());
   router.get('/records', ({ query }) =>
-    controller.records(query.get('q') ?? '')
+    homeController.records(query.get('q') ?? '')
   );
   router.get('/records/:id', ({ params }) =>
-    controller.showRecord(params.id ?? '')
+    homeController.showRecord(params.id ?? '')
   );
-  router.get('/security', () => controller.security());
+  router.get('/security', () => homeController.security());
 
-  router.notFound(({ path }) => controller.notFound(path));
+  // Authentication portals
+  router.get('/admin', () => authController.adminLogin());
+  router.get('/login', () => authController.userLogin());
+
+  // Admin Dashboard (User Management CRUD + Profile)
+  router.get('/admin/dashboard', () => dashboardController.admin('overview'));
+  router.get('/admin/users', () => dashboardController.admin('users'));
+  router.get('/admin/profile', () => dashboardController.admin('profile'));
+
+  // User Dashboard & Profile
+  router.get('/dashboard', () => dashboardController.user('overview'));
+  router.get('/profile', () => dashboardController.profile());
+
+  router.notFound(({ path }) => homeController.notFound(path));
 }

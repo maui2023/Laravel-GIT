@@ -1,4 +1,4 @@
-export type DataMode = 'sample' | 'json' | 'sqlite';
+export type DataMode = 'd1' | 'sample' | 'json' | 'sqlite';
 export type MobileNavMode = 'burger' | 'bottom-nav';
 export type RecordStatus = 'active' | 'encrypted' | 'archived';
 

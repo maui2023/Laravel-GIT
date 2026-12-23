@@ -1,4 +1,4 @@
-const CACHE_NAME = 'laravel-git-pwa-v1';
+const CACHE_NAME = 'laravel-git-pwa-v2';
 const PRECACHE_URLS = [
   './',
   './index.html',
@@ -40,6 +40,11 @@ self.addEventListener('fetch', (event) => {
 
   const requestUrl = new URL(request.url);
   if (requestUrl.origin !== self.location.origin) {
+    return;
+  }
+
+  // Never cache dynamic Cloudflare D1 API responses
+  if (requestUrl.pathname.startsWith('/api/')) {
     return;
   }
 
